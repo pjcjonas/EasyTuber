@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' http://127.0.0.1:* http://localhost:* ipc: http://ipc.localhost; img-src 'self' data: blob: http://127.0.0.1:* http://localhost:*; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' http://127.0.0.1:* http://localhost:* ipc: http://ipc.localhost;">
   <title>EASY-TUBER</title>
   <link rel="icon" href="build/icon.png">
   <link rel="stylesheet" href="css/style.css">
@@ -23,12 +24,13 @@
       <span class="sep"></span>
       <button id="btnSheet" class="btn ghost" title="Crop several parts or frames out of one image">Sprite sheet</button>
       <span class="sep"></span>
-      <button id="btnImport" class="btn ghost" title="Load a saved .easytuber.json file">Open file</button>
-      <button id="btnExport" class="btn ghost" title="Save your avatar as a .easytuber.json file">Save file</button>
+      <button id="btnImport" class="btn ghost" title="Load a saved .easytuber (v2) or .easytuber.json (v1) file">Open file</button>
+      <button id="btnExport" class="btn ghost" title="Save your avatar in the fast .easytuber (v2) format">Save file</button>
+      <button id="btnExportLegacy" class="btn ghost" title="Export a backward-compatible .easytuber.json (v1) file">Export legacy (.json)</button>
       <button id="btnReset" class="btn ghost danger" title="Remove all uploads and settings">Reset</button>
       <span class="sep"></span>
       <button id="btnStage" class="btn primary" title="Open a clean window to capture in OBS">Open stage window</button>
-      <input id="importInput" type="file" accept=".json,application/json" hidden>
+      <input id="importInput" type="file" accept=".easytuber,.json,application/json" hidden>
     </div>
   </header>
 
@@ -86,24 +88,10 @@
     <video id="introVideo" src="media/intro.mp4" playsinline preload="auto"></video>
     <span class="intro-skip">Click or press any key to skip</span>
   </div>
-  <script src="js/intro.js"></script>
 
   <div id="toasts" class="toasts"></div>
   <input id="slotInput" type="file" accept="image/*" multiple hidden>
 
-  <script src="js/util.js"></script>
-  <script src="js/defs.js"></script>
-  <script src="js/placeholder.js"></script>
-  <script src="js/assets.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/animator.js"></script>
-  <script src="js/transition.js"></script>
-  <script src="js/renderer.js"></script>
-  <script src="js/editor.js"></script>
-  <script src="js/sheet.js"></script>
-  <script src="js/avatars.js"></script>
-  <script src="js/panels.js"></script>
-  <script src="js/app.js"></script>
+  <script type="module" src="dist-web/renderer.js"></script>
 </body>
 </html>

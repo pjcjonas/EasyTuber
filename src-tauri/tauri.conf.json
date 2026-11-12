@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "EASY-TUBER",
+  "version": "2.0.0",
+  "identifier": "com.pjcjonas.easytuber",
+  "build": {
+    "beforeDevCommand": "pnpm run build",
+    "beforeBuildCommand": "pnpm run build",
+    "frontendDist": "../dist-web"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "EASY-TUBER",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 960,
+        "minHeight": 600,
+        "backgroundColor": "#000000",
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' http://127.0.0.1:* http://localhost:* ipc: http://ipc.localhost; img-src 'self' data: blob: http://127.0.0.1:* http://localhost:*; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' http://127.0.0.1:* http://localhost:* ipc: http://ipc.localhost;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "../build/icon.png",
+      "../build/icon.ico",
+      "../build/icon.icns"
+    ],
+    "resources": {
+      "../dist-web/**/*": "dist-web/"
+    },
+    "macOS": {
+      "infoPlist": "../build/mac-extend.plist"
+    }
+  }
+}

@@ -279,11 +279,12 @@ The **Stage** tab also has the editor options (placeholder art, joints and bones
 
 ## 13. Save, back up and move your avatar
 
-* **Your avatar saves itself** every time you change something, to:
-  * Windows: `%APPDATA%\EASY-TUBER\avatar.easytuber.json`
-  * Mac: `~/Library/Application Support/EASY-TUBER/avatar.easytuber.json`
-* **Save file** downloads the avatar (images included) as one `.easytuber.json` file. Use it for backups or to move to another computer.
-* **Open file** loads a saved `.easytuber.json`.
+* **Your avatar saves itself** every time you change something, using a content-addressed v2 asset store (`assets/<sha256>`) and lightweight manifest:
+  * Windows: `%APPDATA%\EASY-TUBER\avatar.easytuber.json` + `%APPDATA%\EASY-TUBER\assets\`
+  * Mac: `~/Library/Application Support/EASY-TUBER/avatar.easytuber.json` + `assets/`
+* **Save file** downloads the avatar (deduplicated images included) in the fast v2 `.easytuber` format.
+* **Export legacy (.json)** downloads a backward-compatible `.easytuber.json` (v1) file with inline Base64 data URLs for older versions of EASY-TUBER.
+* **Open file** loads both `.easytuber` (v2) and legacy `.easytuber.json` / `.pngtuber.json` (v1) files.
 * **Reset** removes all uploads and settings. Save a file first if you might want them back.
 
 An avatar made with the old browser version (`saved\avatar.pngtuber.json` next to the app) is imported on first launch.
@@ -326,30 +327,31 @@ On a Mac, use **Cmd** where this says Ctrl.
 
 ## 16. For developers
 
-**Run from source** (needs [Node.js](https://nodejs.org) 22 or later):
+**Run from source** (needs [Node.js](https://nodejs.org) 24+ and `pnpm`, plus [Rust](https://rustup.rs) for the native Tauri v2 desktop shell):
 
 ```sh
-npm install
-npm start
+pnpm install
+pnpm start        # builds the TypeScript renderer and launches the local server / browser
+pnpm tauri:dev    # launches the ultra-low-RAM Tauri v2 desktop app
 ```
 
 On Windows you can also double-click `start.bat`.
 
-**Tests:** `npm test`
+**Typecheck & Tests:** `pnpm test`
 
-**Build the app**
+**Build the desktop app (Tauri v2)**
 
 ```sh
-npm run dist:win   # dist/EASY-TUBER-win32-x64/EASY-TUBER.exe
-npm run dist:mac   # dist/EASY-TUBER-darwin-arm64 and -x64 (build this on a Mac)
+pnpm run dist:win   # src-tauri/target/release/bundle/
+pnpm run dist:mac   # builds universal macOS bundle (on a Mac)
 ```
 
-**Releases** are built by GitHub Actions (`.github/workflows/release.yml`). Push a version tag and it builds Windows on a Windows runner and both Macs on a macOS runner, then publishes a GitHub Release with the three zips:
+**Releases** are built by GitHub Actions (`.github/workflows/release.yml`). Push a version tag and it builds Windows and macOS native Tauri v2 bundles and publishes a GitHub Release:
 
 ```sh
-# bump "version" in package.json first
-git tag v1.0.1
-git push origin v1.0.1
+# bump "version" in package.json and src-tauri/tauri.conf.json first
+git tag v2.0.0
+git push origin v2.0.0
 ```
 
 **Icons.** `python build/make-icon.py` rebuilds `icon.png`, `icon.ico`, `icon.icns` and the top-bar `logo.jpg` from `build/logo-source.jpg` (needs ffmpeg).
@@ -357,27 +359,26 @@ git push origin v1.0.1
 **Files**
 
 ```
-electron/main.js    desktop app window, mic permission, stage window
-electron/server.js  local server: serves the app to OBS, saves the avatar file, relays the mic
-build/              logo, icons, the macOS microphone permission text
-media/intro.mp4     the start-up intro
-index.html          page shell (editor; ?stage=1 = clean capture page for OBS)
-css/style.css
-js/intro.js         the intro overlay
-js/defs.js          parts, hierarchy, default layout and settings, filename routing
-js/animator.js      breathing, blinking, lip-sync, head/arm/hair motion
-js/avatars.js       avatar layouts, global hotkeys, random mix, switching
-js/transition.js    the drop-out / climb-in switch animation
-js/renderer.js      skeleton pose math + drawing
-js/editor.js        canvas editing, uploads/auto-alignment, mirroring, undo
-js/sheet.js         sprite sheet cropper
-js/panels.js        side panels
-js/audio.js         microphone level
-js/assets.js        image cache, hit-testing masks
-js/storage.js       avatar file + browser storage + messaging to the stage page
-js/placeholder.js   built-in placeholder character
-js/app.js           boot + main loop
-docs/screenshots/   the pictures in this README
-tests/              npm test (server and avatar logic)
-docs/tutorial-thumbnail.jpg  the video tutorial's preview picture
+src-tauri/              Tauri v2 Rust desktop core, native global shortcuts, embedded Axum OBS server
+src/server/server.ts    TypeScript local server: serves OBS stage, content-addressed v2 asset store, SSE
+src/shared/types.ts     strict TypeScript domain types and discriminated unions
+src/shared/schema.ts    runtime validation, hotkey verification, v1 <-> v2 format converters
+src/shared/math.ts      2D affine matrix math and spring physics
+src/shared/defs.ts      parts, hierarchy, default layout and settings, filename routing
+src/shared/avatars.ts   pure avatar look management, random mix, accelerator parsing
+src/renderer/intro.ts   the intro overlay
+src/renderer/animator.ts breathing, blinking, lip-sync, head/arm/hair motion
+src/renderer/avatars.ts avatar switching controller & global hotkeys
+src/renderer/transition.ts the drop-out / climb-in switch animation
+src/renderer/renderer.ts skeleton pose math + ResizeObserver canvas drawing
+src/renderer/editor.ts  canvas editing, uploads/auto-alignment, mirroring, undo
+src/renderer/sheet.ts   sprite sheet cropper
+src/renderer/panels.ts  side panels
+src/renderer/audio.ts   AudioWorklet-backed microphone level engine
+src/renderer/assets.ts  image cache, SHA-256 content-addressed cache, hit-testing masks
+src/renderer/storage.ts v2 content-addressed storage + IndexedDB + Tauri v2 IPC + SSE messaging
+src/renderer/placeholder.ts built-in placeholder character
+src/renderer/app.ts     boot + main loop
+scripts/build.ts        esbuild bundler for dist-web/
+tests/                  TypeScript test suite (avatars, v2 format, server, security)
 ```

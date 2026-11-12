@@ -1,6 +1,9 @@
 node_modules/
 dist/
+dist-web/
 out/
+src-tauri/target/
+src-tauri/gen/
 
 # your avatar (from the old browser version) stays on this computer
 saved/
