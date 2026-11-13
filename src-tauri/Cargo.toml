@@ -1,6 +1,6 @@
 [package]
 name = "easy-tuber"
-version = "2.0.0"
+version = "2.0.1"
 description = "EASY-TUBER: ultra-low-memory desktop PNGTuber maker powered by Tauri v2"
 authors = ["EASY-TUBER"]
 edition = "2021"

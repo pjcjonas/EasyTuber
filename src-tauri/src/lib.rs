@@ -245,6 +245,28 @@ fn get_obs_port(state: State<'_, SharedServerState>) -> u16 {
 }
 
 #[tauri::command]
+async fn open_stage_window(app: AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("easytuber-stage") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    tauri::WebviewWindowBuilder::new(
+        &app,
+        "easytuber-stage",
+        tauri::WebviewUrl::App("index.html?stage=1".into()),
+    )
+    .title("EASY-TUBER Stage")
+    .inner_size(640.0, 720.0)
+    .min_inner_size(320.0, 360.0)
+    .resizable(true)
+    .build()
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
 fn live_update(state: State<'_, SharedServerState>, payload: Value) {
     let _ = state.tx.send(SseBroadcastMsg {
         event: "live".to_string(),
@@ -361,8 +383,18 @@ pub fn run() {
             app.manage(shared);
             Ok(())
         })
+        .on_window_event(|window, event| {
+            if window.label() == "main" {
+                if let tauri::WindowEvent::Destroyed = event {
+                    if let Some(stage) = window.app_handle().get_webview_window("easytuber-stage") {
+                        let _ = stage.close();
+                    }
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             get_obs_port,
+            open_stage_window,
             live_update,
             set_hotkeys
         ])

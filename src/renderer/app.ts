@@ -153,8 +153,7 @@ export const App = {
     mustGet('btnRedo').onclick = () => Editor.redo();
     mustGet('btnMic').onclick = () => this.toggleMic();
     mustGet('btnStage').onclick = () => {
-      const base = location.href.split('?')[0]?.split('#')[0] ?? location.href;
-      window.open(`${base}?stage=1`, 'easytuber-stage', 'width=640,height=720');
+      void Storage.openStageWindow();
     };
 
     // Fast v2 `.easytuber` export

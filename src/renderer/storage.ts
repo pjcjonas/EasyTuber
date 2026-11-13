@@ -355,6 +355,19 @@ export const Storage = {
     return this._es;
   },
 
+  async openStageWindow(): Promise<void> {
+    if (isTauri()) {
+      try {
+        await invoke('open_stage_window');
+        return;
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    const base = location.href.split('?')[0]?.split('#')[0] ?? location.href;
+    window.open(`${base}?stage=1`, 'easytuber-stage', 'width=640,height=720');
+  },
+
   async setHotkeys(bindings: HotkeyBinding[]): Promise<HotkeyRegistrationResult[] | null> {
     if (isTauri()) {
       try {
